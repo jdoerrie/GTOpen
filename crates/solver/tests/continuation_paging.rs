@@ -24,6 +24,7 @@ fn host(board: &str, ranges: [&str; 2]) -> Solver {
                 effective_stack: 80.,
                 rake_pct: 0.04,
                 rake_cap: 6.,
+                rake_steps: None,
                 max_raises: 0,
                 oop: [size.clone(), size.clone(), size.clone()],
                 ip: [size.clone(), size.clone(), size],

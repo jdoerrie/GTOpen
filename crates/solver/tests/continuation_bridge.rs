@@ -23,6 +23,7 @@ fn externally_reached_gpu_sweeps_match_cpu_on_changing_ranges() {
                 effective_stack: 182.,
                 rake_pct: 0.04,
                 rake_cap: 6.,
+                rake_steps: None,
                 max_raises: 1,
                 oop: [sizing.clone(), sizing.clone(), sizing.clone()],
                 ip: [sizing.clone(), sizing.clone(), sizing],

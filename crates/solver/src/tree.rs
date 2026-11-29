@@ -82,6 +82,10 @@ pub struct TreeConfig {
     /// Rake cap in chips (0 = no cap).
     #[serde(default)]
     pub rake_cap: f64,
+    /// Stepped rake table in chips (see `rake::RakeSteps`). When set it
+    /// replaces `rake_pct` and `rake_cap`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rake_steps: Option<crate::rake::RakeSteps>,
     /// Sizing per street for each player: [flop, turn, river].
     pub oop: [StreetSizing; 3],
     pub ip: [StreetSizing; 3],
@@ -124,7 +128,7 @@ impl TreeConfig {
     /// Rake or ICM payoffs make the game general-sum: exploitability
     /// compares best responses with the players' actual values.
     pub fn general_sum(&self) -> bool {
-        self.rake_pct > 0.0 || self.icm.is_some()
+        self.rake_pct > 0.0 || self.rake_steps.is_some() || self.icm.is_some()
     }
 }
 
@@ -135,6 +139,7 @@ impl Default for TreeConfig {
             effective_stack: 970.0,
             rake_pct: 0.0,
             rake_cap: 0.0,
+            rake_steps: None,
             oop: Default::default(),
             ip: Default::default(),
             allin_threshold: default_allin_threshold(),
@@ -563,6 +568,9 @@ impl<'a> TreeBuilder<'a> {
     }
 
     fn rake(&self, pot: f64) -> f64 {
+        if let Some(steps) = &self.config.rake_steps {
+            return steps.rake(pot);
+        }
         let r = self.config.rake_pct * pot;
         if self.config.rake_cap > 0.0 {
             r.min(self.config.rake_cap)

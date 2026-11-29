@@ -60,6 +60,7 @@ fn main() {
                         effective_stack: stack,
                         rake_pct: 0.04,
                         rake_cap: 6.,
+                        rake_steps: None,
                         max_raises: 1,
                         oop: [sizing.clone(), sizing.clone(), sizing.clone()],
                         ip: [sizing.clone(), sizing.clone(), sizing.clone()],

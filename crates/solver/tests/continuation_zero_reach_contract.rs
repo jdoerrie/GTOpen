@@ -77,6 +77,7 @@ fn zero_opponent_pruning_differs_from_unpruned_gpu_average_updates() {
                 effective_stack: 80.,
                 rake_pct: 0.04,
                 rake_cap: 6.,
+                rake_steps: None,
                 max_raises: 0,
                 oop: [sizing.clone(), sizing.clone(), sizing.clone()],
                 ip: [sizing.clone(), sizing.clone(), sizing],

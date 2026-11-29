@@ -197,12 +197,15 @@ impl MwSpot {
     pub fn payoff_table(&self, node: &super::tree::MwNode, p: usize) -> [[f64; 3]; 3] {
         match &self.icm {
             Some(icm) => icm.table(node, p),
-            None => super::tree::payoff_table(
-                node,
-                p,
-                self.tree.config.rake_pct,
-                self.tree.config.rake_cap,
-            ),
+            None => match &self.tree.config.rake_steps {
+                Some(steps) => super::tree::payoff_table_raked(node, p, &|c| steps.rake(c)),
+                None => super::tree::payoff_table(
+                    node,
+                    p,
+                    self.tree.config.rake_pct,
+                    self.tree.config.rake_cap,
+                ),
+            },
         }
     }
 

@@ -147,6 +147,7 @@ fn canonical_host_storage_v2_restores_explicit_tied_state_bitwise() {
                         effective_stack: 80.,
                         rake_pct: 0.04,
                         rake_cap: 6.,
+                        rake_steps: None,
                         max_raises: 0,
                         oop: [z.clone(), z.clone(), z.clone()],
                         ip: [z.clone(), z.clone(), z],

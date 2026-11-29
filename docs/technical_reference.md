@@ -406,6 +406,8 @@ response + EV gain vs the current strategy), `POST /api/lock {path, mode}`,
 `GET /api/presets`, `GET /api/version` (`version` and `date` from the newest
 `CHANGELOG.md` entry, the checkout's `commit`, `changelog_url`).
 
+**Stepped rake.** `POST /api/spot` and `/api/mw/spot` also take `rake_steps`, a posted rake table as `[[from_pot, amount], ...]` in chips with ascending thresholds (e.g. `[[50,5],[200,10],[300,15]]`: a pot of 50 or more pays 5, 200 or more pays 10, and so on; below the first row nothing). When present it replaces `rake_pct`/`rake_cap`; heads-up terminals rake the matched pot, three-player terminals the contested pot, as with the percentage rake. The Preflop Lab keeps percent + cap (its learned flop values take only those as inputs).
+
 Three-player postflop spots use the same shapes under `/api/mw/`: `spot`,
 `solve` (also takes `engine` = `auto|gpu|cpu`), `stop`, `status`,
 `node {path}`, `exploit {path, exploiter}`, `save|load {name}`, `saves`. The

@@ -39,6 +39,7 @@ fn postflop_states() {
                             effective_stack: 20.0,
                             rake_pct: rake,
                             rake_cap: 1.0,
+                            rake_steps: None,
                             oop: [sizing(), sizing(), sizing()],
                             ip: [sizing(), sizing(), sizing()],
                             ..Default::default()

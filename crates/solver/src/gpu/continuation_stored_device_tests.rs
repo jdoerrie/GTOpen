@@ -88,6 +88,7 @@ fn direct_gpu_storage_preserves_720_full_state_passes() {
                         effective_stack: stack,
                         rake_pct: 0.04,
                         rake_cap: 6.,
+                        rake_steps: None,
                         max_raises: 0,
                         oop: [z.clone(), z.clone(), z.clone()],
                         ip: [z.clone(), z.clone(), z],

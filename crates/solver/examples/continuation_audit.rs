@@ -141,6 +141,7 @@ fn main() {
                         effective_stack: stack,
                         rake_pct: rake / 100.0,
                         rake_cap: cap,
+                        rake_steps: None,
                         oop: [sizing(), sizing(), sizing()],
                         ip: [sizing(), sizing(), sizing()],
                         max_raises: 1,

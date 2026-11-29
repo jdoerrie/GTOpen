@@ -82,6 +82,7 @@ impl Game {
                 effective_stack: leaf["effective_stack"].as_f64().unwrap_or(0.),
                 rake_pct: c["rake_fraction"].as_f64().unwrap(),
                 rake_cap: c["rake_cap"].as_f64().unwrap(),
+                rake_steps: None,
                 oop: [sizing.clone(), sizing.clone(), sizing.clone()],
                 ip: [sizing.clone(), sizing.clone(), sizing.clone()],
                 max_raises: 1,

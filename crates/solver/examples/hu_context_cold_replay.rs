@@ -71,6 +71,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 effective_stack: stack,
                 rake_pct: 0.05,
                 rake_cap: 2.,
+                rake_steps: None,
                 max_raises: 0,
                 oop: [sizing.clone(), sizing.clone(), sizing.clone()],
                 ip: [sizing.clone(), sizing.clone(), sizing],

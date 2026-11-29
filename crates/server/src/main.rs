@@ -588,6 +588,10 @@ struct SpotRequest {
     rake_pct: f64,
     #[serde(default)]
     rake_cap: f64,
+    /// Stepped rake `[[from_pot, amount], ...]` in chips; replaces
+    /// `rake_pct`/`rake_cap` when present.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    rake_steps: Option<solver::rake::RakeSteps>,
     /// Percent, e.g. 85. This HTTP field is a percent of the effective stack,
     /// unlike `TreeConfig::allin_threshold`, whose CLI and `bench_spot.json`
     /// values are a 0..1 fraction. Use {"percent": 0.85} for an intentional
@@ -708,6 +712,9 @@ fn convert_sizing(streets: &[SizesRequest]) -> Result<[StreetSizing; 3], String>
 
 impl SpotRequest {
     fn to_spot_config(&self) -> Result<SpotConfig, String> {
+        if let Some(steps) = &self.rake_steps {
+            steps.validate()?;
+        }
         Ok(SpotConfig {
             board: self.board.clone(),
             range_oop: self.range_oop.clone(),
@@ -717,6 +724,7 @@ impl SpotRequest {
                 effective_stack: self.effective_stack,
                 rake_pct: self.rake_pct / 100.0,
                 rake_cap: self.rake_cap,
+                rake_steps: self.rake_steps.clone(),
                 oop: convert_sizing(&self.oop)?,
                 ip: convert_sizing(&self.ip)?,
                 allin_threshold: self.allin_threshold / 100.0,
@@ -5273,6 +5281,7 @@ fn spot_request_from_config(config: &SpotConfig) -> Option<SpotRequest> {
         effective_stack: t.effective_stack,
         rake_pct: t.rake_pct * 100.0,
         rake_cap: t.rake_cap,
+        rake_steps: t.rake_steps.clone(),
         allin_threshold: t.allin_threshold * 100.0,
         add_allin: t.add_allin,
         max_raises: t.max_raises,

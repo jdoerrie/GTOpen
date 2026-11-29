@@ -185,6 +185,7 @@ fn larger_host_orbit_storage_restores_and_resumes_exactly() {
                             effective_stack: stack,
                             rake_pct: 0.04,
                             rake_cap: 6.,
+                            rake_steps: None,
                             max_raises: 1,
                             oop: [z.clone(), z.clone(), z.clone()],
                             ip: [z.clone(), z.clone(), z],

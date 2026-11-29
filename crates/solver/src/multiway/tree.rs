@@ -30,6 +30,10 @@ pub struct MwTreeConfig {
     pub rake_pct: f64,
     #[serde(default)]
     pub rake_cap: f64,
+    /// Stepped rake table in chips (see `rake::RakeSteps`), charged on the
+    /// contested pot; replaces `rake_pct`/`rake_cap` when set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rake_steps: Option<crate::rake::RakeSteps>,
     /// Sizing per player (action order) and street (flop, turn, river).
     /// `donk` lists are ignored: every player leads with `bet`.
     pub sizing: [[StreetSizing; 3]; NP],
@@ -66,6 +70,7 @@ impl MwTreeConfig {
             stacks: [stack; NP],
             rake_pct: 0.0,
             rake_cap: 0.0,
+            rake_steps: None,
             sizing: std::array::from_fn(|_| std::array::from_fn(|_| s.clone())),
             allin_threshold: default_allin_threshold(),
             add_allin: false,
@@ -188,6 +193,9 @@ impl<'a> MwTreeBuilder<'a> {
         }
         if !(0.0..1.0).contains(&cfg.rake_pct) || cfg.rake_cap < 0.0 {
             return Err("rake_pct must be a fraction in [0, 1) and rake_cap >= 0".into());
+        }
+        if let Some(steps) = &cfg.rake_steps {
+            steps.validate()?;
         }
         for (p, streets) in cfg.sizing.iter().enumerate() {
             for (st, s) in streets.iter().enumerate() {
@@ -518,6 +526,19 @@ fn dedupe(v: &mut Vec<f64>) {
 /// rake is charged on the contested pot (uncalled excess is returned) and
 /// taken from each contested layer in proportion to its size.
 pub fn payoff_table(node: &MwNode, p: usize, rake_pct: f64, rake_cap: f64) -> [[f64; 3]; 3] {
+    payoff_table_raked(node, p, &|contested: f64| {
+        let r = rake_pct * contested;
+        if rake_cap > 0.0 {
+            r.min(rake_cap)
+        } else {
+            r
+        }
+    })
+}
+
+/// `payoff_table` with any rake rule: `rake_of(contested_pot)` is the rake
+/// taken from the contested pot (a percentage with a cap, or a stepped table).
+pub fn payoff_table_raked(node: &MwNode, p: usize, rake_of: &dyn Fn(f64) -> f64) -> [[f64; 3]; 3] {
     let put = node.put.map(|x| x as f64);
     let live = node.live;
     let (q, r) = others(p);
@@ -554,10 +575,7 @@ pub fn payoff_table(node: &MwNode, p: usize, rake_pct: f64, rake_cap: f64) -> [[
         .map(|(l, _)| l.0)
         .sum();
     let contested = total - returned;
-    let mut rake = rake_pct * contested;
-    if rake_cap > 0.0 {
-        rake = rake.min(rake_cap);
-    }
+    let rake = rake_of(contested);
     let rake_frac = if contested > 0.0 {
         rake / contested
     } else {

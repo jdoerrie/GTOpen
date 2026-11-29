@@ -167,6 +167,10 @@ pub struct MwSpotRequest {
     rake_pct: f64,
     #[serde(default)]
     rake_cap: f64,
+    /// Stepped rake `[[from_pot, amount], ...]` in chips; replaces
+    /// `rake_pct`/`rake_cap` when present.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    rake_steps: Option<solver::rake::RakeSteps>,
     #[serde(default)]
     max_raises: Option<u8>,
     #[serde(default)]
@@ -198,6 +202,7 @@ fn spot_request_from_config(config: &MwSpotConfig) -> MwSpotRequest {
             .collect(),
         rake_pct: t.rake_pct * 100.0,
         rake_cap: t.rake_cap,
+        rake_steps: t.rake_steps.clone(),
         max_raises: Some(t.max_raises),
         allin_threshold: Some(t.allin_threshold * 100.0),
         add_allin: t.add_allin,
@@ -225,6 +230,7 @@ fn spot_config(req: &MwSpotRequest) -> Result<MwSpotConfig, String> {
     t.stacks = req.stacks;
     t.rake_pct = req.rake_pct / 100.0;
     t.rake_cap = req.rake_cap;
+    t.rake_steps = req.rake_steps.clone();
     t.sizing = std::array::from_fn(|_| streets.clone());
     if let Some(m) = req.max_raises {
         t.max_raises = m;

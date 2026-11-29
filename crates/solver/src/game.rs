@@ -174,6 +174,9 @@ impl Spot {
                 config.tree.rake_cap
             ));
         }
+        if let Some(steps) = &config.tree.rake_steps {
+            steps.validate()?;
+        }
         let board = parse_cards(&config.board)?;
         if !(3..=5).contains(&board.len()) {
             return Err("board must have 3 to 5 cards".to_string());

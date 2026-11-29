@@ -120,6 +120,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 effective_stack: n["leaf"]["effective_stack"].as_f64().unwrap(),
                 rake_pct: context["rake_fraction"].as_f64().unwrap(),
                 rake_cap: context["rake_cap"].as_f64().unwrap(),
+                rake_steps: None,
                 oop: [sizing.clone(), sizing.clone(), sizing.clone()],
                 ip: [sizing.clone(), sizing.clone(), sizing.clone()],
                 max_raises: 1,

@@ -686,3 +686,34 @@ fn icm_river_solve_converges() {
     // someone busts, so the three EVs sum to at most zero.
     assert!(evs.iter().sum::<f64>() < 1e-3, "{evs:?}");
 }
+
+/// A stepped rake table that charges a flat amount on every contested pot
+/// in the tree gives the same terminal payoffs as a percentage whose cap
+/// binds everywhere; and the spot uses the table when one is set.
+#[test]
+fn stepped_rake_matches_a_binding_cap() {
+    use crate::rake::RakeSteps;
+    let mut c = cfg("Qs8d3c5h2d", [R0, R1, R2], 40.0, [100.0; 3], "33 75", "100");
+    c.tree.rake_steps = Some(RakeSteps(vec![[30.0, 3.0]]));
+    let spot = MwSpot::new(c).unwrap();
+    for node in spot
+        .tree
+        .nodes
+        .iter()
+        .filter(|n| n.kind == KIND_TERM_SHOWDOWN || n.kind == KIND_TERM_FOLD)
+    {
+        for p in 0..3 {
+            assert_eq!(spot.payoff_table(node, p), payoff_table(node, p, 0.9, 3.0));
+        }
+    }
+}
+
+/// An invalid table is rejected when the spot is built.
+#[test]
+fn malformed_stepped_rake_is_a_build_error() {
+    use crate::rake::RakeSteps;
+    let mut c = cfg("Qs8d3c5h2d", [R0, R1, R2], 40.0, [100.0; 3], "33 75", "100");
+    c.tree.rake_steps = Some(RakeSteps(vec![[50.0, 5.0], [20.0, 6.0]]));
+    let err = MwSpot::new(c).err().expect("expected a build error");
+    assert!(err.contains("rake_steps"), "{err}");
+}

@@ -22,6 +22,7 @@ fn changing_own_reach_updates_gpu_average_like_cpu() {
                 effective_stack: 182.,
                 rake_pct: 0.04,
                 rake_cap: 6.,
+                rake_steps: None,
                 max_raises: 1,
                 oop: [sizing.clone(), sizing.clone(), sizing.clone()],
                 ip: [sizing.clone(), sizing.clone(), sizing],
